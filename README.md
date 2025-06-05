@@ -1,99 +1,281 @@
-# Welcome to your Lovable project
+# Resource Map Nexus
 
-## Project info
+A comprehensive resource directory for entrepreneurs, investors, and community resource hubs. This platform helps connect entrepreneurs with the resources they need to grow their businesses.
 
-**URL**: https://lovable.dev/projects/0af8f5b3-6651-424a-9c70-4550682677b3
+## Features
 
-## How can I edit this code?
+### Authentication & User Management
+- 🔐 Secure authentication with Supabase
+- 👥 User role management (Admin, Hub Admin, User)
+- 🔑 Password reset functionality
+- 👤 Profile management
+- 🔒 Protected routes and middleware
 
-There are several ways of editing your application.
+### Resource Management
+- 📍 Resource management with location-based search
+- 🗺️ Interactive map view with Leaflet
+- 🔍 Advanced search and filtering capabilities
+- 📝 Resource creation and editing
+- 🗑️ Resource deletion with confirmation
+- 📊 Resource categorization and tagging
 
-**Use Lovable**
+### Hub Management
+- 🏢 Hub management for community resource centers
+- 📍 Hub location mapping and geocoding
+- 👥 Hub admin management
+- 🔗 Resource-hub associations
+- 📞 Contact information management
+- 🌐 Website integration
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/0af8f5b3-6651-424a-9c70-4550682677b3) and start prompting.
+### User Interface
+- 📱 Responsive design for all devices
+- 🎨 Modern UI with shadcn/ui components
+- 🗺️ Interactive maps with markers and popups
+- 🔍 Real-time search and filtering
+- 📊 Data tables with sorting and pagination
+- 🎯 Intuitive navigation and user flow
 
-Changes made via Lovable will be committed automatically to this repo.
+## Prerequisites
 
-**Local Development Setup**
+- Node.js 18.x or later
+- npm 9.x or later
+- Supabase account
+- cPanel hosting account
 
-Prerequisites:
-- Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-- Docker installed and running (required for local Supabase)
+## Local Development Setup
 
-Follow these steps:
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/resource-map-nexus.git
+   cd resource-map-nexus
+   ```
 
-```sh
-# Step 1: Clone the repository
-git clone <YOUR_GIT_URL>
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-# Step 2: Navigate to the project directory
-cd <YOUR_PROJECT_NAME>
+3. Create a `.env.local` file in the root directory with the following variables:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   ```
 
-# Step 3: Install dependencies
-npm install
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-# Step 4: Start Supabase locally
-npm run supabase:start
+5. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-# Step 5: Setup environment variables
-cp .env.example .env
-# Edit .env with your local Supabase credentials (shown after running supabase:start)
+## Testing the Implementation
 
-# Step 6: Start the development server
-npm run dev
+### Authentication Testing
+
+1. **Registration**
+   - Navigate to `/register`
+   - Create a new account with email and password
+   - Verify email confirmation flow
+
+2. **Login**
+   - Navigate to `/login`
+   - Test login with credentials
+   - Verify "Remember me" functionality
+   - Test password reset flow
+
+3. **Password Reset**
+   - Click "Forgot Password" on login page
+   - Enter email address
+   - Check email for reset link
+   - Set new password
+
+### Dashboard Testing
+
+1. **Resource Management**
+   - Navigate to `/dashboard/resources`
+   - Test resource creation
+   - Verify resource editing
+   - Test resource deletion
+   - Check search and filtering
+   - Test map integration
+
+2. **Hub Management**
+   - Navigate to `/dashboard/hubs`
+   - Create new hub
+   - Edit hub details
+   - Manage hub resources
+   - Test hub location mapping
+   - Verify hub admin access
+
+3. **User Management**
+   - Navigate to `/dashboard/users`
+   - Test user role changes
+   - Verify user deletion
+   - Check user search and filtering
+
+4. **Profile Management**
+   - Navigate to `/dashboard/profile`
+   - Update profile information
+   - Change password
+   - Verify changes persist
+
+### Map Testing
+- Navigate to `/map`
+- Test resource filtering
+- Verify marker popups
+- Check location search
+- Test map interactions
+
+## Database Schema
+
+### Users Table
+```sql
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email TEXT UNIQUE NOT NULL,
+  full_name TEXT,
+  role TEXT NOT NULL DEFAULT 'user',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  last_sign_in_at TIMESTAMP WITH TIME ZONE
+);
 ```
 
-**Managing Supabase Locally**
-
-The following npm scripts are available for managing your local Supabase instance:
-
-```sh
-npm run supabase:start    # Start the local Supabase instance
-npm run supabase:stop     # Stop the local Supabase instance
-npm run supabase:status   # Check the status of local Supabase services
-npm run db:reset         # Reset the database to a clean state
-npm run db:push         # Push local schema changes to the database
+### Resources Table
+```sql
+CREATE TABLE resources (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  type TEXT NOT NULL,
+  address TEXT NOT NULL,
+  description TEXT,
+  latitude DECIMAL(10, 8),
+  longitude DECIMAL(11, 8),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
 ```
 
-**Database Setup**
+### Hubs Table
+```sql
+CREATE TABLE hubs (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  description TEXT,
+  address TEXT NOT NULL,
+  latitude DECIMAL(10, 8),
+  longitude DECIMAL(11, 8),
+  contact_email TEXT,
+  contact_phone TEXT,
+  website TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+```
 
-The project uses Supabase as the backend. The database schema includes:
-- `resources` table: Stores information about community resources
-- `services` table: Stores services offered by each resource
+### Services Table
+```sql
+CREATE TABLE services (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  resource_id UUID REFERENCES resources(id) ON DELETE CASCADE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+```
 
-The schema and sample data will be automatically set up when you start Supabase locally. You can view and manage your data through the Supabase Studio at http://localhost:54323 after starting the local instance.
+### Hub Resources Table
+```sql
+CREATE TABLE hub_resources (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  hub_id UUID REFERENCES hubs(id) ON DELETE CASCADE,
+  resource_id UUID REFERENCES resources(id) ON DELETE CASCADE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(hub_id, resource_id)
+);
+```
 
-**Edit a file directly in GitHub**
+### Hub Admins Table
+```sql
+CREATE TABLE hub_admins (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  hub_id UUID REFERENCES hubs(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(hub_id, user_id)
+);
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Security Considerations
 
-**Use GitHub Codespaces**
+1. **Authentication**
+   - All routes are protected with Supabase authentication
+   - Role-based access control implemented
+   - Secure password reset flow
+   - Session management
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+2. **Data Protection**
+   - Input validation on all forms
+   - SQL injection prevention
+   - XSS protection
+   - Row Level Security (RLS) policies
 
-## What technologies are used for this project?
+3. **Environment Variables**
+   - Sensitive data stored in environment variables
+   - No hardcoded credentials
 
-This project is built with:
+## Deployment to cPanel
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-- Supabase (Backend & Database)
+1. **Build the Application**
+   ```bash
+   npm run build
+   ```
 
-## How can I deploy this project?
+2. **Configure cPanel**
+   - Log in to cPanel
+   - Navigate to "Setup Node.js App"
+   - Create a new application:
+     - Node.js version: 18.x
+     - Application mode: Production
+     - Application root: /home/username/resource-map-nexus
+     - Application URL: your-domain.com
+     - Application startup file: server.js
 
-1. Create a new Supabase project at https://supabase.com
-2. Update your production environment variables with the new Supabase project credentials
-3. Deploy your frontend by opening [Lovable](https://lovable.dev/projects/0af8f5b3-6651-424a-9c70-4550682677b3) and clicking on Share -> Publish
+3. **Environment Setup**
+   - In cPanel, add the following environment variables:
+     ```
+     NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+     NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+     ```
 
-## I want to use a custom domain - is that possible?
+4. **Database Setup**
+   - Ensure your Supabase project is properly configured
+   - Run any pending migrations
+   - Verify database connections
 
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+## Troubleshooting
+
+1. **Authentication Issues**
+   - Verify Supabase configuration
+   - Check environment variables
+   - Clear browser cache and cookies
+
+2. **Database Connection**
+   - Verify Supabase connection string
+   - Check network connectivity
+   - Verify database permissions
+
+3. **Deployment Issues**
+   - Check Node.js version compatibility
+   - Verify file permissions
+   - Check application logs
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.

@@ -1,52 +1,39 @@
-import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+'use client';
+
+import React from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 
-const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const location = useLocation();
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  const isActive = (path: string) => {
-    return location.pathname === path ? "text-brand-blue" : "";
-  };
+export default function Navbar() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   return (
     <header className="w-full bg-background shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <Link to="/" className="flex items-center space-x-2">
-          <span className="font-bold text-2xl text-brand-blue">KII Impact</span>
+        <Link href="/" className="flex items-center space-x-2">
+          <span className="font-bold text-2xl text-primary">Resource Hub</span>
         </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center space-x-6">
-          <Link to="/" className={`font-medium hover:text-brand-blue transition-colors ${isActive('/')}`}>
+          <Link href="/" className="font-medium hover:text-primary transition-colors">
             Home
           </Link>
-          <Link to="/about" className={`font-medium hover:text-brand-blue transition-colors ${isActive('/about')}`}>
-            About
+          <Link href="/map" className="font-medium hover:text-primary transition-colors">
+            Map
           </Link>
-          <Link to="/programs" className={`font-medium hover:text-brand-blue transition-colors ${isActive('/programs')}`}>
-            Programs
-          </Link>
-          <Link to="/partners" className={`font-medium hover:text-brand-blue transition-colors ${isActive('/partners')}`}>
+          <Link href="/partners" className="font-medium hover:text-primary transition-colors">
             Partners
           </Link>
-          <Link to="/map" className={`font-medium hover:text-brand-blue transition-colors ${isActive('/map')}`}>
-            Resource Map
-          </Link>
           <Button asChild size="sm">
-            <Link to="/contact">Contact Us</Link>
+            <Link href="/contact">Contact Us</Link>
           </Button>
         </nav>
 
         {/* Mobile Menu Button */}
         <div className="md:hidden">
-          <Button variant="ghost" size="icon" onClick={toggleMenu}>
+          <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(!isMenuOpen)}>
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </Button>
         </div>
@@ -54,51 +41,37 @@ const Navbar = () => {
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white p-4 border-t">
+        <div className="md:hidden bg-background p-4 border-t">
           <nav className="flex flex-col space-y-4">
-            <Link 
-              to="/" 
-              className={`font-medium px-2 py-1 hover:text-brand-blue transition-colors ${isActive('/')}`}
+            <Link
+              href="/"
+              className="font-medium px-2 py-1 hover:text-primary transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               Home
             </Link>
-            <Link 
-              to="/about" 
-              className={`font-medium px-2 py-1 hover:text-brand-blue transition-colors ${isActive('/about')}`}
+            <Link
+              href="/map"
+              className="font-medium px-2 py-1 hover:text-primary transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
-              About
+              Map
             </Link>
-            <Link 
-              to="/programs" 
-              className={`font-medium px-2 py-1 hover:text-brand-blue transition-colors ${isActive('/programs')}`}
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Programs
-            </Link>
-            <Link 
-              to="/partners" 
-              className={`font-medium px-2 py-1 hover:text-brand-blue transition-colors ${isActive('/partners')}`}
+            <Link
+              href="/partners"
+              className="font-medium px-2 py-1 hover:text-primary transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               Partners
             </Link>
-            <Link 
-              to="/map" 
-              className={`font-medium px-2 py-1 hover:text-brand-blue transition-colors ${isActive('/map')}`}
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Resource Map
-            </Link>
             <Button asChild size="sm" className="w-full">
-              <Link to="/contact" onClick={() => setIsMenuOpen(false)}>Contact Us</Link>
+              <Link href="/contact" onClick={() => setIsMenuOpen(false)}>
+                Contact Us
+              </Link>
             </Button>
           </nav>
         </div>
       )}
     </header>
   );
-};
-
-export default Navbar;
+}
