@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1",
+    "name": "Bold in Africa",
+    "type": "Training,Mentorship,Funding",
+    "address": "Kampala, Uganda",
+    "created_at": "2024-01-01 12:00:00",
+    "latitude": null,
+    "longitude": null,
+    "description": "Bold in Africa is a fashion incubator program designed to scale businesses, sharpen business skills, and strengthen networks in Uganda and the UK. The program focuses on early-stage fashion enterprises and supports micro, small, and medium fashion sector enterprises.",
+    "website": "https://www.boldinafrica.com/theboldwomanfellowship",
+    "email": "info@boldinafrica.com",
+    "phone": "+256 700 000 000",
+    "location": "Kampala",
+    "status": "approved"
+  },
+  {
+    "id": "2",
+    "name": "Center for Women in Energy and Natural Resources (CWEN)",
+    "type": "Training,Mentorship,Networking",
+    "address": "Kampala, Uganda",
+    "created_at": "2024-01-02 12:00:00",
+    "latitude": null,
+    "longitude": null,
+    "description": "CWEN is dedicated to empowering women in the energy and natural resources sectors through capacity building, networking, and advocacy. They provide training and support for women entrepreneurs in these fields.",
+    "website": "https://www.cwen.or.ug/about",
+    "email": "info@cwen.or.ug",
+    "phone": "+256 700 000 001",
+    "location": "Kampala",
+    "status": "approved"
+  },
+  {
+    "id": "3",
+    "name": "Imuka Access",
+    "type": "Training,Funding,Mentorship,Business Development",
+    "address": "Bukasa, Wakiso, Sentema Road",
+    "created_at": "2024-01-03 12:00:00",
+    "latitude": null,
+    "longitude": null,
+    "description": "Imuka Access connects entrepreneurs with funding and business expertise to fuel business growth. They provide business plan development, financial modeling, and investor pitch deck development services.",
+    "website": "https://imuka.co",
+    "email": "info@imuka.co",
+    "phone": "+256 788 320 403",
+    "location": "Wakiso",
+    "status": "approved"
+  },
+  {
+    "id": "4",
+    "name": "Muni University ICT Innovation Hub",
+    "type": "Training,Equipment,Workspace,Internet Access",
+    "address": "P.O. Box 725, Arua - Uganda",
+    "created_at": "2024-01-04 12:00:00",
+    "latitude": null,
+    "longitude": null,
+    "description": "The Regional ICT Innovation Hub at Muni University accelerates the growth of the ICT ecosystem in Uganda. They provide training, workspace, and resources for ICT innovators in the West Nile region.",
+    "website": "https://muni.ac.ug",
+    "email": "inquiries@muni.ac.ug",
+    "phone": "+256 476 420 311",
+    "location": "Arua",
+    "status": "approved"
+  }
+]

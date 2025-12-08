@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
 
 interface Hub {
-  id: string;
+  id: number;
   name: string;
   type: string; // comma-separated
+  target_groups?: string; // comma-separated
   address: string;
-  created_at: string;
+  createdAt: string;
   description: string;
   website: string;
   email: string;
@@ -20,21 +22,38 @@ export default function EntrepreneurPage() {
   const [search, setSearch] = useState("");
   const [resourceTypes, setResourceTypes] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [targetGroups, setTargetGroups] = useState<string[]>([]);
+  const [selectedTargetGroups, setSelectedTargetGroups] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch("/hubs.json")
+    fetch("/get_hubs.php")
       .then(res => res.json())
       .then((data: Hub[]) => {
         setHubs(data);
         // Extract unique resource types from all hubs
         const allTypes = data.flatMap(hub => hub.type.split(",").map(t => t.trim()));
         setResourceTypes(Array.from(new Set(allTypes)));
+        // Extract unique target groups from all hubs
+        const allTargetGroups = data.flatMap(hub => 
+          hub.target_groups ? hub.target_groups.split(",").map(t => t.trim()) : []
+        );
+        setTargetGroups(Array.from(new Set(allTargetGroups)));
+      })
+      .catch(err => {
+        console.error("Failed to fetch hubs:", err);
+        setHubs([]);
       });
   }, []);
 
   const handleTypeChange = (type: string) => {
     setSelectedTypes(prev =>
       prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]
+    );
+  };
+
+  const handleTargetGroupChange = (group: string) => {
+    setSelectedTargetGroups(prev =>
+      prev.includes(group) ? prev.filter(g => g !== group) : [...prev, group]
     );
   };
 
@@ -47,9 +66,12 @@ export default function EntrepreneurPage() {
       const hubTypes = hub.type.split(",").map(t => t.trim());
       const matchesTypes =
         selectedTypes.length === 0 || selectedTypes.every(t => hubTypes.includes(t));
-      return matchesSearch && matchesTypes;
+      const hubTargetGroups = hub.target_groups ? hub.target_groups.split(",").map(g => g.trim()) : [];
+      const matchesTargetGroups =
+        selectedTargetGroups.length === 0 || selectedTargetGroups.every(g => hubTargetGroups.includes(g));
+      return matchesSearch && matchesTypes && matchesTargetGroups;
     });
-  }, [hubs, search, selectedTypes]);
+  }, [hubs, search, selectedTypes, selectedTargetGroups]);
 
   return (
     <div className="max-w-2xl mx-auto p-8">
@@ -67,17 +89,37 @@ export default function EntrepreneurPage() {
           onChange={e => setSearch(e.target.value)}
         />
         {resourceTypes.length > 0 && (
-          <div className="mb-4 flex flex-wrap gap-4">
-            {resourceTypes.map(type => (
-              <label key={type} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={selectedTypes.includes(type)}
-                  onChange={() => handleTypeChange(type)}
-                />
-                {type}
-              </label>
-            ))}
+          <div className="mb-4">
+            <h3 className="text-sm font-semibold mb-2 text-gray-700">Filter by Resource Types:</h3>
+            <div className="flex flex-wrap gap-4">
+              {resourceTypes.map(type => (
+                <label key={type} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedTypes.includes(type)}
+                    onChange={() => handleTypeChange(type)}
+                  />
+                  {type}
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+        {targetGroups.length > 0 && (
+          <div className="mb-4">
+            <h3 className="text-sm font-semibold mb-2 text-gray-700">Filter by Target Groups:</h3>
+            <div className="flex flex-wrap gap-4">
+              {targetGroups.map(group => (
+                <label key={group} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedTargetGroups.includes(group)}
+                    onChange={() => handleTargetGroupChange(group)}
+                  />
+                  {group}
+                </label>
+              ))}
+            </div>
           </div>
         )}
         <ul className="space-y-2">
@@ -91,16 +133,21 @@ export default function EntrepreneurPage() {
                     <span key={t} className="bg-green-100 text-green-800 px-2 py-0.5 rounded text-xs">{t}</span>
                   ))}
                 </div>
-                <div className="text-xs text-gray-400">Created: {hub.created_at}</div>
+                {hub.target_groups && (
+                  <div className="flex flex-wrap gap-2 mb-1">
+                    {hub.target_groups.split(",").map(g => (
+                      <span key={g} className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded text-xs">{g.trim()}</span>
+                    ))}
+                  </div>
+                )}
+                <div className="text-xs text-gray-400">Created: {hub.createdAt}</div>
               </div>
-              <a
-                href={hub.website}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={`/hub/${hub.id}`}
                 className="bg-green-600 text-white px-3 py-1 rounded mt-2 md:mt-0 md:ml-4 text-center"
               >
                 Connect & Apply
-              </a>
+              </Link>
             </li>
           ))}
           {filteredHubs.length === 0 && (

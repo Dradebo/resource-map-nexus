@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8000:80" # Map host port 8000 to container port 80
+    volumes:
+      - ./public:/var/www/html # Mount the public directory
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf # Mount Nginx config
+    depends_on:
+      - php
+      - db
+    networks:
+      - app_network
+
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./public:/var/www/html # Mount the public directory
+    depends_on:
+      - db
+    networks:
+      - app_network
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password # Replace with a strong password
+      MYSQL_DATABASE: resource_hub_db # Replace with your desired database name
+      MYSQL_USER: db_user # Replace with your desired database user
+      MYSQL_PASSWORD: db_pass # Replace with a strong password
+    volumes:
+      - db_data:/var/lib/mysql # Persist database data
+    networks:
+      - app_network
+
+volumes:
+  db_data:
+
+networks:
+  app_network:
+    driver: bridge

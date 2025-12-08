@@ -1,0 +1,131 @@
+Product Requirements Document: Resource Map Nexus Enhancements
+1. Introduction
+
+Project: Resource Map Nexus
+Purpose: This document outlines the requirements for enhancing the Resource Map Nexus platform. The goal is to improve user experience, streamline administrative capabilities for hub management, and increase user engagement and retention. These requirements are intended to guide AI development agents in implementing the specified changes.
+2. Goals
+
+Ensure platform reliability and usability through comprehensive link functionality.
+Implement an efficient hub registration process featuring a robust admin approval workflow.
+Increase user time-on-site and engagement by directing users to dedicated internal detail pages for hubs, rather than immediate external navigation.
+Boost content discovery and user retention via features such as a tagging system and resource previews.
+3. Target Audience
+
+Entrepreneurs seeking resources.
+Investors exploring opportunities.
+Representatives of Community Resource Hubs.
+Site Administrators.
+4. Scope of Work
+This PRD covers the following key areas for enhancement:
+
+Link Integrity Verification and Correction.
+Enhanced Hub Registration Process with Admin Approval.
+Development of Dedicated Hub Detail Pages.
+Implementation of User Engagement Features (Tagging System, Resource Previews).
+5. Detailed Requirements
+
+5.1. Link Integrity
+
+Requirement 5.1.1: All internal and external hyperlinks across the Resource Map Nexus application must be fully functional, accurate, and navigate to their intended destinations.
+Acceptance Criteria:
+A comprehensive audit confirms no broken or misdirected links.
+All navigation elements (menus, buttons) and inline content links function correctly.
+Notes for AI Agents:
+Perform a site-wide link validation.
+Identify and rectify any HTTP 404 errors or incorrect redirections.
+Check links in both static and dynamically generated content.
+Relevant files for navigation could include src/components/Navbar.tsx, src/components/Footer.tsx, and various page components within src/app/ or src/pages/.
+5.2. Enhanced Hub Registration Workflow with Admin Approval
+
+Requirement 5.2.1: Hub Submission Form: The "Register Hubs" page (e.g., src/app/hub/register/page.tsx or the frontend form that interacts with public/submit_hub.php) must effectively collect comprehensive details for new hub submissions. Essential fields include: Hub Name, Type(s) of Services, Full Address, Detailed Description, Website URL, Contact Email, Contact Phone, and Location.
+Requirement 5.2.2: Pending State for Submissions: Upon form submission, new hub entries must be stored in a "pending" state and should not be publicly visible on the website until approved by an administrator.
+The current public/submit_hub.php script saves submissions to public/pending_hubs.json. This mechanism can be retained, or preferably, migrated to the Supabase hubs table by adding a status field (e.g., 'pending', 'approved', 'rejected').
+Requirement 5.2.3: Admin Review Interface: An administrator-only interface, likely within the existing dashboard structure (e.g., src/app/dashboard/hubs/page.tsx), must display a list of all hub submissions currently in the "pending" state.
+Requirement 5.2.4: Admin Approval/Rejection Actions: The admin interface must provide clear options for an administrator to:
+Review the full details of each pending hub.
+"Approve" a submission: This changes its status to "approved," making it publicly visible on the hubs list, map, and search results.
+"Reject" a submission: This changes its status to "rejected" (optionally allowing an admin to note a reason for rejection for internal records). Rejected hubs must not be publicly visible.
+Requirement 5.2.5: Data Integration & "cPanel Check":
+Supabase Integration (Recommended):
+Ensure the hubs table in Supabase (see supabase/migrations/) includes a status column.
+The submission process should write new entries to this table with status: 'pending'.
+Admin actions (approve/reject) should update the status field in the Supabase table.
+JSON File System (If Supabase migration is out of scope for this phase):
+The admin approval process should facilitate moving the approved hub's data from pending_hubs.json to the main public/hubs.json (or the primary data source for live hubs) and update its status.
+The "check them via cPanel" requirement should be interpreted as needing a user-friendly admin interface within the web application itself, rather than requiring manual file access via cPanel. The admin dashboard should be the control center.
+Acceptance Criteria:
+Hubs can be submitted successfully via the registration form.
+Submitted hubs appear in an admin-only list with a "pending" status.
+Administrators can approve or reject pending hub submissions.
+Approved hubs become publicly visible; pending and rejected hubs remain hidden from public view.
+Notes for AI Agents:
+Locate the current hub registration form and its submission handler (public/submit_hub.php or an API route if using Next.js).
+Develop or enhance the admin dashboard component (e.g., in src/app/dashboard/hubs/) for listing pending hubs and providing approve/reject functionalities.
+Implement logic to manage hub status and data visibility, prioritizing Supabase integration (lib/supabase.ts).
+5.3. Dedicated Hub Detail Pages
+
+Requirement 5.3.1: Internal Navigation to Hub Details: When a user clicks on a hub card or listing on any "Hubs" listing page (e.g., src/app/hubs/page.tsx, src/pages/Partners.tsx, or components like ResourceList.tsx), they must be navigated to a dedicated page within the Resource Map Nexus website that displays detailed information about that specific hub.
+Requirement 5.3.2: Unique URLs for Hub Detail Pages: Each hub detail page must have a unique, SEO-friendly, and shareable URL (e.g., /hubs/[hubId] or /partners/[partnerId]).
+Requirement 5.3.3: Content on Hub Detail Page: The hub detail page must display comprehensive information for the selected hub. This includes, but is not limited to: Name, Full Description, Address, Contact Email, Contact Phone, Website (as a clickable link), Services Offered, and potentially a small embedded map showing its location and any available images.
+Requirement 5.3.4: Prioritize On-Site Information Flow: The primary interaction on hub cards (on listing pages) should lead to this internal detail page. External links (e.g., to the hub's own website) should be clearly available on the detail page but should not be the immediate click-through action from the hub listing.
+Acceptance Criteria:
+Clicking a hub card navigates to an internal detail page.
+The internal detail page URL is unique to the hub.
+The detail page correctly and comprehensively displays all relevant information for the hub.
+The user flow encourages exploration of hub details on-site before navigating to external sites.
+Notes for AI Agents:
+Identify the component(s) responsible for rendering hub cards/listings (e.g., src/components/ui/card.tsx used in context, ResourceList.tsx).
+Implement dynamic routing. If using Next.js App Router, this would be a new route like src/app/hubs/[id]/page.tsx. If using Pages Router, src/pages/hubs/[id].tsx.
+Create a new page component to fetch (from Supabase or hubs.json) and display the hub details based on its ID.
+Ensure the UI/UX of the detail page is engaging and clearly presents information.
+5.4. Enhanced User Engagement and Content Discovery
+
+Requirement 5.4.1: Hashtag/Tagging System:
+Implement a tagging system for both Resources and Hubs. Tags should represent categories, services offered, target audience, focus areas, etc.
+Administrators must be able to create, assign, and manage tags for hubs and resources through the admin dashboard (e.g., /dashboard/resources, /dashboard/hubs).
+Tags associated with a hub or resource should be visibly displayed on its listing card and/or its dedicated detail page.
+Users must be able to click on a tag to view a filtered list of all other hubs and/or resources sharing that same tag.
+The existing README mentions "Resource categorization and tagging"; this feature should be fully implemented, robust, and user-facing to aid discovery.
+Requirement 5.4.2: Resource Previews:
+Provide a mechanism for users to get a preview of a resource's content or utility before navigating away to an external link associated with that resource.
+Implementation ideas:
+A modal pop-up (dialog) displaying a summary, key details, or an abstract of the resource.
+An expandable section within the resource listing itself.
+For specific document types (e.g., PDFs), if technically feasible and secure, a lightweight embedded preview or a link to an internal viewer.
+The preview should offer enough insight for the user to gauge the relevance of the resource quickly.
+Requirement 5.4.3: Promote Site Exploration and Stickiness:
+Implement "Related Hubs" or "Related Resources" suggestions on hub and resource detail pages to encourage further navigation and discovery within the site.
+Review and optimize overall user flows to make content discovery intuitive, engaging, and to encourage return visits (e.g., highlighting newly added or updated hubs/resources).
+Acceptance Criteria:
+Hubs and resources can be effectively tagged by administrators.
+Tags are displayed on relevant pages and are clickable, leading to correctly filtered views.
+Users can preview resources (where applicable) without immediately leaving the current page or context.
+Features are in place that demonstrably encourage users to explore more content on the site.
+Notes for AI Agents:
+Tagging:
+Design or update the database schema (if using Supabase, this may involve a tags table and join tables like hub_tags and resource_tags to establish many-to-many relationships).
+Update the admin interface(s) for tag management (creation, assignment to hubs/resources).
+Modify frontend components to display tags and implement the logic for tag-based filtering and search.
+Previews:
+Determine the most suitable preview mechanism based on the types of resources available.
+Implement modal dialogs (src/components/ui/dialog.tsx) or expandable components for these previews.
+If fetching external content or metadata for previews, ensure graceful handling of potential errors and loading states.
+Exploration:
+Develop logic for suggesting related content (e.g., based on shared tags, location, type of services).
+Integrate these suggestions into the UI of detail pages.
+6. Technical Considerations & Clarifications for AI Agents
+
+Project Structure: The provided codebase (resourcehubingest.txt) indicates a primary Vite + React application in the root (see vite.config.ts, src/main.tsx, index.html) and a Next.js application in the resource-hub-finder/ subdirectory. Additionally, the root src/app/ directory structure and the main README.md strongly suggest Next.js (App Router) and Supabase usage for the core platform features, including a dashboard.
+Action for AI Agent: Before implementation, clarify which specific part of the project these enhancements should target. The PRD assumes the primary, user-facing application described in the root README.md (likely leveraging Next.js and Supabase, possibly via src/app/ in the root) is the target. If resource-hub-finder/ is the main application, paths need to be adjusted.
+Backend & Database: Supabase is indicated for backend services and database (see supabase/ directory, lib/supabase.ts, and README.md). Leverage Supabase for data storage (hubs, resources, users, tags, pending submissions) and authentication.
+Frontend Stack: The frontend likely uses React, TypeScript, and shadcn/ui components (as per components.json, tailwind.config.ts, and various .tsx files).
+PHP Script: The existing public/submit_hub.php handles form submissions. If migrating to a full Supabase/Next.js stack for hub registration, this PHP script might be replaced by a Next.js API route.
+Code Quality: Ensure all new and modified code is responsive, adheres to existing coding conventions, is well-documented, and includes appropriate error handling.
+7. Success Metrics
+
+Reduction in bounce rate on hub listing pages.
+Increase in average session duration and the number of pages viewed per session.
+Smooth and successful processing of hub submissions via the new admin approval workflow.
+Positive user feedback regarding the ease of finding detailed hub information and discovering relevant resources.
+Increased usage of the tag-based filtering system.
+An observable increase in user retention and return visits over time.

@@ -10,11 +10,12 @@ const Marker = dynamic(() => import("react-leaflet").then(mod => mod.Marker), { 
 const Popup = dynamic(() => import("react-leaflet").then(mod => mod.Popup), { ssr: false });
 
 interface ResourceHub {
-  id: string;
+  id: number;
   name: string;
   type: string;
+  target_groups?: string;
   address: string;
-  created_at: string;
+  createdAt: string;
   latitude?: number;
   longitude?: number;
   location: string;
@@ -24,24 +25,47 @@ export default function MapPage() {
   const [hubs, setHubs] = useState<ResourceHub[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [resourceTypes, setResourceTypes] = useState<string[]>([]);
+  const [targetGroups, setTargetGroups] = useState<string[]>([]);
   const [districts, setDistricts] = useState<string[]>([]);
   const [areas, setAreas] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [selectedTags, setSelectedTags] = useState<{type: string; value: string}[]>([]); // {type, value}
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [userMapCenter, setUserMapCenter] = useState<[number, number]>([0.3476, 32.5825]); // Default to Kampala
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Uganda bounds for location detection
+  const ugandaBounds = useMemo(() => ({
+    north: 4.234,
+    south: -1.481,
+    east: 35.036,
+    west: 29.573
+  }), []);
+
+  // Location defaults
+  const locationDefaults = useMemo(() => ({
+    uganda: [0.3476, 32.5825] as [number, number], // Kampala
+    eastAfrica: [-1.2921, 36.8219] as [number, number], // Nairobi
+    world: [0.3476, 32.5825] as [number, number] // Default to Uganda
+  }), []);
 
   useEffect(() => {
     const fetchHubs = async () => {
       setError(null);
       try {
-        const res = await fetch("/hubs.json");
+        // Fetch from PHP endpoint instead of mock JSON
+        const res = await fetch("/get_hubs.php");
         if (!res.ok) throw new Error("Failed to fetch hubs");
         const data: ResourceHub[] = await res.json();
         setHubs(data);
         // Extract unique resource types
         const allTypes = data.flatMap((hub: ResourceHub) => hub.type.split(",").map((t: string) => t.trim()));
         setResourceTypes(Array.from(new Set(allTypes)));
+        // Extract unique target groups
+        const allTargetGroups = data.flatMap((hub: ResourceHub) => 
+          hub.target_groups ? hub.target_groups.split(",").map((g: string) => g.trim()) : []
+        );
+        setTargetGroups(Array.from(new Set(allTargetGroups)));
         // Extract unique districts (location field)
         const allDistricts = data.map((hub: ResourceHub) => hub.location).filter(Boolean);
         setDistricts(Array.from(new Set(allDistricts)));
@@ -55,22 +79,56 @@ export default function MapPage() {
           return addr.trim();
         }).filter(Boolean);
         setAreas(Array.from(new Set(allAreas)));
-      } catch (err) {
-        setError((err as Error).message);
+      } catch {
+        setError("Failed to fetch hubs");
       }
     };
+
+    const detectUserRegion = async () => {
+      try {
+        const response = await fetch('https://ipapi.co/json/');
+        const data = await response.json();
+        
+        if (data.latitude && data.longitude) {
+          const userLat = parseFloat(data.latitude);
+          const userLng = parseFloat(data.longitude);
+          
+          // Check if user is in Uganda
+          if (userLat >= ugandaBounds.south && userLat <= ugandaBounds.north &&
+              userLng >= ugandaBounds.west && userLng <= ugandaBounds.east) {
+            // User is in Uganda, center on their approximate location
+            setUserMapCenter([userLat, userLng]);
+          } else if (data.country_code === 'KE' || data.country_code === 'TZ' || 
+                     data.country_code === 'RW' || data.country_code === 'UG') {
+            // User is in East Africa, use regional center
+            setUserMapCenter(locationDefaults.eastAfrica);
+          } else {
+            // Default to Uganda (this is a Ugandan project)
+            setUserMapCenter(locationDefaults.uganda);
+          }
+          
+          console.log(`Map page centered for user in: ${data.city}, ${data.country_name}`);
+        }
+      } catch {
+        console.log('IP geolocation failed, using Uganda default');
+        setUserMapCenter(locationDefaults.uganda);
+      }
+    };
+
     fetchHubs();
-  }, []);
+    detectUserRegion();
+  }, [locationDefaults.eastAfrica, locationDefaults.uganda, ugandaBounds.east, ugandaBounds.north, ugandaBounds.south, ugandaBounds.west]);
 
   // Gather all filterable options
   const allOptions = useMemo(() => {
     const options: { type: string; value: string }[] = [];
     resourceTypes.forEach(type => options.push({ type: "Resource Type", value: type }));
+    targetGroups.forEach(group => options.push({ type: "Target Group", value: group }));
     districts.forEach(district => options.push({ type: "District", value: district }));
     areas.forEach(area => options.push({ type: "Area", value: area }));
     hubs.forEach(hub => options.push({ type: "Hub Name", value: hub.name }));
     return options;
-  }, [resourceTypes, districts, areas, hubs]);
+  }, [resourceTypes, targetGroups, districts, areas, hubs]);
 
   // Filter dropdown options based on input and not already selected
   const filteredOptions = useMemo(() => {
@@ -86,6 +144,10 @@ export default function MapPage() {
       return selectedTags.every(tag => {
         if (tag.type === "Resource Type") {
           return hub.type.split(",").map((t: string) => t.trim()).includes(tag.value);
+        }
+        if (tag.type === "Target Group") {
+          const hubTargetGroups = hub.target_groups ? hub.target_groups.split(",").map((g: string) => g.trim()) : [];
+          return hubTargetGroups.includes(tag.value);
         }
         if (tag.type === "District") {
           return hub.location === tag.value;
@@ -121,15 +183,15 @@ export default function MapPage() {
     setInputValue("");
   };
 
-  // Default to San Francisco if no hubs
+  // Calculate map center based on filtered hubs or user location
   const mapCenter = useMemo(() => {
-    if (filteredHubs.length === 0) return [37.7749, -122.4194];
+    if (filteredHubs.length === 0) return userMapCenter;
     const valid = filteredHubs.filter(h => typeof h.latitude === 'number' && typeof h.longitude === 'number');
-    if (valid.length === 0) return [37.7749, -122.4194];
+    if (valid.length === 0) return userMapCenter;
     const avgLat = valid.reduce((sum, h) => sum + (h.latitude ?? 0), 0) / valid.length;
     const avgLng = valid.reduce((sum, h) => sum + (h.longitude ?? 0), 0) / valid.length;
     return [avgLat, avgLng];
-  }, [filteredHubs]);
+  }, [filteredHubs, userMapCenter]);
 
   return (
     <div style={{ height: "70vh", width: "100%", margin: "2rem auto" }}>
@@ -202,8 +264,11 @@ export default function MapPage() {
                 <Popup>
                   <div>
                     <strong>{hub.name}</strong><br />
-                    <span>{hub.type}</span><br />
-                    <span>{hub.address}</span>
+                    <span className="text-xs">{hub.type}</span><br />
+                    {hub.target_groups && (
+                      <span className="text-xs text-purple-600">{hub.target_groups}</span>
+                    )}<br />
+                    <span className="text-xs text-gray-600">{hub.address}</span>
                   </div>
                 </Popup>
               </Marker>
