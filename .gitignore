@@ -20,7 +20,8 @@ dist-ssr
 .env.test.local
 .env.production.local
 
-# Editor directories and files
+# Local editor / agent configuration that may contain credentials
+.cursor/mcp.json
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -39,4 +40,4 @@ node_modules/
 # OS specific
 # Task files
 tasks.json
-tasks/ 
+tasks/
